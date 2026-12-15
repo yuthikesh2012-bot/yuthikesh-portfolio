@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HEMAYUTHIKESH KOMMOJU — Editorial Developer Portfolio</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Anton&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Anton', 'sans-serif'],
+                        script: ['Alex Brush', 'cursive'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        void: 'var(--bg-void)',
+                        charcoal: 'var(--bg-charcoal)',
+                        hairline: 'var(--border-hairline)',
+                        crimson: 'var(--accent)',
+                        crimsonBright: 'var(--accent-bright)',
+                        offwhite: 'var(--text-primary)',
+                    },
+                },
+            },
+        };
+    </script>
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg-void: #060606;
+            --bg-charcoal: #0d0d0d;
+            --bg-elevated: #141414;
+            --border-hairline: #1c1c1c;
+            --border-strong: #2a2a2a;
+            --accent: #dc141e;
+            --accent-bright: #e11d24;
+            --accent-dark: #7a0910;
+            --text-primary: #f5f5f5;
+            --text-muted: #a3a3a3;
+        }
+
+        [data-theme="editorial-light"] {
+            color-scheme: light;
+            --bg-void: #f6f5f2;
+            --bg-charcoal: #eceae4;
+            --bg-elevated: #ffffff;
+            --border-hairline: #dcd9d0;
+            --border-strong: #c4c0b5;
+            --text-primary: #111111;
+            --text-muted: #525252;
+        }
+
+        body {
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .font-display {
+            font-family: 'Anton', sans-serif;
+            letter-spacing: 0.02em;
+        }
+
+        .font-script {
+            font-family: 'Alex Brush', cursive;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-void);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 9999px;
+        }
+
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-dark), var(--accent), var(--accent-bright));
+            box-shadow: 0 0 10px var(--accent);
+            z-index: 100;
+            transition: width 0.08s linear;
+        }
+
+        .giant-portfolio-text {
+            font-family: 'Anton', sans-serif;
+            font-size: clamp(5.8rem, 22.5vw, 22rem);
+            line-height: 0.82;
+            letter-spacing: -0.02em;
+            background: linear-gradient(180deg, var(--accent-bright) 0%, var(--accent) 55%, transparent 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .editorial-portrait-img {
+            filter: contrast(1.12) saturate(0.95) brightness(0.96);
+            transition: filter 0.35s ease, transform 0.25s ease;
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+        }
+
+        .editorial-portrait-img.bw-mode {
+            filter: grayscale(100%) contrast(1.24) brightness(0.92);
+        }
+
+        .portrait-vignette {
+            background: linear-gradient(to top,
+                    var(--bg-void) 4%,
+                    color-mix(in srgb, var(--bg-void) 78%, transparent) 22%,
+                    color-mix(in srgb, var(--bg-void) 18%, transparent) 42%,
+                    transparent 60%);
+            pointer-events: none;
+        }
+
+        .editorial-grain {
+            background-image: radial-gradient(color-mix(in srgb, var(--text-primary) 4%, transparent) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+
+        .editorial-grain.no-grain {
+            background-image: none;
+        }
+
+        .crimson-quote-card {
+            background: linear-gradient(160deg, var(--accent) 0%, var(--accent-dark) 75%, #1a0406 100%);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #toast-container {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 140;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            pointer-events: none;
+        }
+
+        .toast-item {
+            pointer-events: auto;
+            animation: toastIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .project-card:hover .project-mockup-inner {
+            transform: scale(1.03);
+        }
+
+        .project-card:hover .project-arrow {
+            transform: translateX(4px);
+            color: var(--accent);
+        }
+    </style>
+</head>
+
+<body
+    class="bg-[var(--bg-void)] text-[var(--text-primary)] antialiased selection:bg-[var(--accent)] selection:text-white">
+
+    <div id="scroll-progress" aria-hidden="true"></div>
+    <div id="toast-container" aria-live="polite"></div>
+
+    <!-- ==================== 1. TOP EDITORIAL HEADER BAR ==================== -->
+    <header class="sticky top-0 z-50 bg-[var(--bg-void)]/90 backdrop-blur-md border-b border-[var(--border-hairline)]">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+            <a href="#hero" class="flex flex-col leading-tight group focus:outline-none">
+                <span class="text-[10px] sm:text-[11px] font-semibold tracking-[0.22em] text-[var(--accent)] uppercase">
+                    FULL-STACK &amp; SPRING BOOT DEVELOPER
+                </span>
+                <span
+                    class="text-[10px] sm:text-[11px] font-medium tracking-[0.22em] text-[var(--text-muted)] uppercase group-hover:text-[var(--text-primary)] transition-colors">
+                    AWS STUDENT BUILDER
+                </span>
+            </a>
+
+            <nav
+                class="hidden lg:flex items-center gap-8 text-[11px] font-semibold tracking-[0.2em] uppercase text-[var(--text-muted)]">
+                <a href="#projects" class="hover:text-[var(--text-primary)] transition-colors">PROJECTS</a>
+                <a href="#experience" class="hover:text-[var(--text-primary)] transition-colors">EXPERIENCE</a>
+                <a href="#certifications" class="hover:text-[var(--text-primary)] transition-colors">CERTIFICATIONS</a>
+                <a href="#contact" class="hover:text-[var(--text-primary)] transition-colors">CONTACT</a>
+            </nav>
+
+            <div class="flex items-center gap-2.5">
+                <div id="backend-status-badge" title="Spring Boot + PostgreSQL API Status"
+                    class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 border border-[var(--border-hairline)] bg-[var(--bg-charcoal)] text-[10px] font-semibold tracking-[0.16em] uppercase text-[var(--text-muted)]">
+                    <span id="backend-status-dot" class="h-2 w-2 rounded-full bg-amber-500"></span>
+                    <span id="backend-status-text">CONNECTING API...</span>
+                </div>
+
+                <button type="button" onclick="toggleThemeDrawer()" aria-label="Open Theme Settings"
+                    class="inline-flex items-center gap-2 px-3 py-2 border border-[var(--border-strong)] bg-[var(--bg-charcoal)] hover:border-[var(--accent)] text-[10px] font-bold tracking-[0.18em] uppercase transition-colors">
+                    <i class="fa-solid fa-sliders text-[var(--accent)]"></i>
+                    <span class="hidden sm:inline">THEME</span>
+                </button>
+
+                <button type="button" onclick="openAdminDrawer()" aria-label="Open Admin Studio"
+                    class="inline-flex items-center gap-2 px-3 py-2 border border-[var(--border-strong)] bg-[var(--bg-charcoal)] hover:border-[var(--accent)] text-[10px] font-bold tracking-[0.18em] uppercase transition-colors">
+                    <i class="fa-solid fa-shield-halved text-[var(--accent)]"></i>
+                    <span class="hidden sm:inline">ADMIN</span>
+                </button>
+
+                <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" aria-expanded="false"
+                    class="lg:hidden w-10 h-10 flex items-center justify-center border border-[var(--border-strong)] rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent)] transition-colors">
+                    <i id="mobile-menu-icon" class="fa-solid fa-bars text-sm"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden lg:hidden border-t border-[var(--border-hairline)] bg-[var(--bg-charcoal)]">
+            <div class="px-6 py-4 flex flex-col gap-3 text-xs font-semibold tracking-[0.2em] uppercase">
+                <a href="#projects" class="mobile-nav-link py-2 hover:text-[var(--accent)]">PROJECTS</a>
+                <a href="#experience" class="mobile-nav-link py-2 hover:text-[var(--accent)]">EXPERIENCE</a>
+                <a href="#certifications" class="mobile-nav-link py-2 hover:text-[var(--accent)]">CERTIFICATIONS</a>
+                <a href="#contact" class="mobile-nav-link py-2 hover:text-[var(--accent)]">CONTACT</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== THEME SETTINGS DRAWER ==================== -->
+    <aside id="theme-drawer"
+        class="fixed top-0 right-0 z-[110] h-full w-80 max-w-[90vw] bg-[var(--bg-charcoal)] border-l border-[var(--border-strong)] p-6 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col justify-between">
+        <div class="space-y-6 overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-[var(--border-hairline)]">
+                <div>
+                    <span
+                        class="block text-[9px] font-bold tracking-[0.22em] uppercase text-[var(--accent)]">CUSTOMIZATION</span>
+                    <h2 class="font-display text-2xl uppercase tracking-wide">THEME STUDIO</h2>
+                </div>
+                <button type="button" onclick="toggleThemeDrawer(false)"
+                    class="w-8 h-8 flex items-center justify-center border border-[var(--border-strong)] hover:border-[var(--accent)]">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <div>
+                <label
+                    class="block text-[10px] font-bold tracking-[0.2em] uppercase text-[var(--text-muted)] mb-3">EDITORIAL
+                    PRESETS</label>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="applyThemePreset('crimson-dark', '#dc141e')"
+                        class="p-3 border border-[var(--border-strong)] hover:border-[var(--accent)] text-left bg-[#060606] text-white">
+                        <span class="block w-3 h-3 rounded-full bg-[#dc141e] mb-1.5"></span>
+                        <span class="block text-[10px] font-bold tracking-wider uppercase">NOIR CRIMSON</span>
+                    </button>
+                    <button type="button" onclick="applyThemePreset('editorial-light', '#dc141e')"
+                        class="p-3 border border-[var(--border-strong)] hover:border-[var(--accent)] text-left bg-[#f6f5f2] text-[#111]">
+                        <span class="block w-3 h-3 rounded-full bg-[#dc141e] mb-1.5"></span>
+                        <span class="block text-[10px] font-bold tracking-wider uppercase">IVORY PAPER</span>
+                    </button>
+                    <button type="button" onclick="applyThemePreset('emerald-cyber', '#10b981')"
+                        class="p-3 border border-[var(--border-strong)] hover:border-[#10b981] text-left bg-[#060606] text-white">
+                        <span class="block w-3 h-3 rounded-full bg-[#10b981] mb-1.5"></span>
+                        <span class="block text-[10px] font-bold tracking-wider uppercase">CYBER EMERALD</span>
+                    </button>
+                    <button type="button" onclick="applyThemePreset('royal-gold', '#eab308')"
+                        class="p-3 border border-[var(--border-strong)] hover:border-[#eab308] text-left bg-[#060606] text-white">
+                        <span class="block w-3 h-3 rounded-full bg-[#eab308] mb-1.5"></span>
+                        <span class="block text-[10px] font-bold tracking-wider uppercase">ROYAL GOLD</span>
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <label for="accent-color-picker"
+                    class="block text-[10px] font-bold tracking-[0.2em] uppercase text-[var(--text-muted)] mb-2">CUSTOM
+                    ACCENT HEX</label>
+                <div class="flex items-center gap-3">
+                    <input id="accent-color-picker" type="color" value="#dc141e"
+                        class="w-10 h-10 bg-transparent border border-[var(--border-strong)] cursor-pointer" />
+                    <span id="accent-hex-label" class="text-xs font-mono uppercase">#DC141E</span>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-[var(--border-hairline)]">
+                <span class="text-[10px] font-bold tracking-[0.18em] uppercase">EDITORIAL FILM GRAIN</span>
+                <input id="grain-toggle" type="checkbox" checked
+                    class="accent-[var(--accent)] w-4 h-4 cursor-pointer" />
+            </div>
+        </div>
+
+        <div class="pt-4 border-t border-[var(--border-hairline)] space-y-2">
+            <button type="button" onclick="saveThemeToBackend()"
+                class="w-full py-2.5 bg-[var(--accent)] text-white text-[10px] font-bold tracking-[0.2em] uppercase hover:opacity-90 transition-opacity">
+                SYNC TO POSTGRESQL
+            </button>
+            <p class="text-[9px] text-[var(--text-muted)] text-center tracking-wider uppercase">REQUIRES ADMIN PIN</p>
+        </div>
+    </aside>
+
+    <!-- ==================== ADMIN STUDIO DRAWER (CRUD + INBOX) ==================== -->
+    <aside id="admin-drawer"
+        class="fixed top-0 right-0 z-[120] h-full w-[440px] max-w-[95vw] bg-[var(--bg-charcoal)] border-l border-[var(--border-strong)] p-6 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="flex items-center justify-between pb-4 border-b border-[var(--border-hairline)] shrink-0">
+            <div>
+                <span class="block text-[9px] font-bold tracking-[0.22em] uppercase text-[var(--accent)]">POSTGRESQL
+                    CMS</span>
+                <h2 class="font-display text-2xl uppercase tracking-wide">ADMIN STUDIO</h2>
+            </div>
+            <button type="button" onclick="closeAdminDrawer()"
+                class="w-8 h-8 flex items-center justify-center border border-[var(--border-strong)] hover:border-[var(--accent)]">
+                <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+        </div>
+
+        <div id="admin-lock-view" class="my-auto space-y-4 py-8">
+            <p class="text-xs text-[var(--text-muted)] leading-relaxed">
+                Enter your Admin PIN (default: <code class="text-[var(--accent)]">2007</code>) to manage PostgreSQL
+                projects and read submitted inquiries.
+            </p>
+            <input id="admin-pin-input" type="password" placeholder="Enter Admin PIN"
+                class="w-full px-3.5 py-2.5 bg-[var(--bg-void)] border border-[var(--border-strong)] text-sm focus:outline-none focus:border-[var(--accent)]" />
+            <button type="button" onclick="unlockAdmin()"
+                class="w-full py-3 bg-[var(--accent)] text-white text-xs font-bold tracking-[0.2em] uppercase">
+                UNLOCK STUDIO
+            </button>
+        </div>
+
+        <div id="admin-workspace" class="hidden flex-1 flex flex-col overflow-hidden pt-4">
+            <div class="flex gap-2 border-b border-[var(--border-hairline)] pb-3 mb-4 shrink-0">
+                <button type="button" id="tab-admin-projects" onclick="switchAdminTab('projects')"
+                    class="px-3 py-1.5 text-[10px] font-bold tracking-[0.18em] uppercase bg-[var(--accent)] text-white">
+                    PROJECTS CRUD
+                </button>
+                <button type="button" id="tab-admin-messages" onclick="switchAdminTab('messages')"
+                    class="px-3 py-1.5 text-[10px] font-bold tracking-[0.18em] uppercase border border-[var(--border-strong)] text-[var(--text-muted)]">
+                    INBOX MESSAGES
+                </button>
+            </div>
+
+            <div id="admin-projects-pane" class="flex-1 overflow-y-auto space-y-5 pr-1">
+                <form id="admin-project-form"
+                    class="space-y-3 bg-[var(--bg-void)] p-4 border border-[var(--border-hairline)]">
+                    <div class="flex items-center justify-between">
+                        <span id="admin-form-heading"
+                            class="text-[10px] font-bold tracking-[0.2em] uppercase text-[var(--accent)]">ADD NEW
+                            PROJECT</span>
+                        <button type="button" id="admin-cancel-edit-btn" onclick="resetAdminProjectForm()"
+                            class="hidden text-[9px] uppercase tracking-wider text-[var(--text-muted)] hover:text-white">CANCEL
+                            EDIT</button>
+                    </div>
+                    <input type="hidden" id="adm-proj-id" />
+                    <div class="grid grid-cols-3 gap-2">
+                        <input id="adm-proj-index" type="text" required placeholder="12"
+                            class="px-2.5 py-2 bg-[var(--bg-charcoal)] border border-[var(--border-strong)] text-xs" />
+                        <select id="adm-proj-category"
+                            class="col-span-2 px-2.5 py-2 bg-[var(--bg-charcoal)] border border-[var(--border-strong)] text-xs">
+                            <option value="FULL-STACK">FULL-STACK</option>
+                            <option value="AI & SYSTEMS">AI &amp; SYSTEMS</option>
+                            <option value="NETWORKING">NETWORKING</option>
+                        </select>
+                    </div>
+                    <input id="adm-proj-title" type="text" required placeholder="PROJECT TITLE"
+                        class="w-full px-2.5 py-2 bg-[var(--bg-charcoal)] border border-[var(--border-strong)] text-xs" />
+                    <input id="adm-proj-subtitle" type="text" required
+                        placeholder="Subtitle (e.g. Spring Boot, PostgreSQL, React)"
+                        class="w-full px-2.5 py-2 bg-[var(--bg-charcoal)] border border-[var(--border-strong)] text-xs" />
+                    <textarea id="adm-proj-summary" rows="2" required placeholder="Short project summary..."
+                        class="w-full px-2.5 py-2 bg-[var(--bg-charcoal)] border border-[var(--border-strong)] text-xs resize-none"></textarea>
+                    <input id="adm-proj-highlights" type="text" placeholder="Highlights (comma separated)"
+                        class="w-full px-2.5 py-2 bg-[var(--bg-charcoal)] border border-[var(--border-strong)] text-xs" />
+                    <input id="adm-proj-tech" type="text"
+                        placeholder="Tech stack (comma separated: Java, Spring Boot, PostgreSQL)"
+                        class="w-full px-2.5 py-2 bg-[var(--bg-charcoal)] border border-[var(--border-strong)] text-xs" />
+                    <input id="adm-proj-github" type="url" value="https://github.com/yuthikesh2012-bot/Project"
+                        class="w-full px-2.5 py-2 bg-[var(--bg-charcoal)] border border-[var(--border-strong)] text-xs" />
+                    <button type="submit"
+                        class="w-full py-2.5 bg-[var(--accent)] text-white text-[10px] font-bold tracking-[0.2em] uppercase">
+                        SAVE TO POSTGRESQL
+                    </button>
+                </form>
+
+                <div class="space-y-2">
+                    <span
+                        class="block text-[10px] font-bold tracking-[0.18em] uppercase text-[var(--text-muted)]">DATABASE
+                        RECORDS</span>
+                    <div id="admin-project-list" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <div id="admin-messages-pane" class="hidden flex-1 overflow-y-auto space-y-3 pr-1"></div>
+        </div>
+    </aside>
+
+    <main>
+        <!-- ==================== 2. HERO SECTION ==================== -->
+        <section id="hero"
+            class="relative w-full min-h-[90vh] lg:min-h-[92vh] bg-[var(--bg-void)] editorial-grain border-b border-[var(--border-hairline)] overflow-hidden flex flex-col justify-between">
+            <div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[540px] h-[320px] sm:h-[540px] rounded-full bg-[var(--accent)]/15 blur-[120px] pointer-events-none"
+                aria-hidden="true"></div>
+
+            <div class="relative z-0 w-full flex justify-center items-start pt-4 sm:pt-6 md:pt-8 px-2 overflow-hidden">
+                <h2 class="giant-portfolio-text uppercase text-center w-full whitespace-nowrap">PORTFOLIO</h2>
+            </div>
+
+            <div
+                class="relative lg:absolute lg:inset-x-0 lg:bottom-0 z-10 flex flex-col items-center justify-end -mt-12 sm:-mt-24 md:-mt-32 lg:mt-0 pointer-events-none">
+                <div id="portrait-wrapper"
+                    class="relative w-[300px] sm:w-[400px] md:w-[460px] lg:w-[500px] xl:w-[540px] h-[380px] sm:h-[490px] md:h-[560px] lg:h-[630px] flex items-end justify-center overflow-hidden group pointer-events-auto">
+                    <img id="hero-portrait-img" src="/ytuhik_2.png" alt="Kommoju Hemayuthikesh Babu Editorial Portrait"
+                        class="editorial-portrait-img w-full h-full object-cover object-top origin-bottom"
+                        onerror="handlePortraitError()" />
+
+                    <div id="hero-portrait-fallback"
+                        class="hidden w-full h-full flex flex-col items-center justify-end pb-16">
+                        <svg viewBox="0 0 320 380" class="w-72 sm:w-80 h-auto opacity-90">
+                            <circle cx="160" cy="115" r="56" fill="#18181b" stroke="var(--accent)" stroke-width="1.5" />
+                            <path d="M55,360 C55,255 95,205 160,205 C225,205 265,255 265,360 Z" fill="#18181b"
+                                stroke="var(--accent)" stroke-width="1.5" />
+                            <text x="160" y="132" text-anchor="middle" fill="#f5f5f5" font-family="Anton, sans-serif"
+                                font-size="44" letter-spacing="4">HK</text>
+                        </svg>
+                    </div>
+
+                    <div class="portrait-vignette absolute inset-0"></div>
+
+                    <div
+                        class="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[var(--bg-charcoal)]/90 backdrop-blur-md border border-[var(--border-strong)] opacity-85 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-300 shadow-2xl">
+                        <input id="portrait-upload-input" type="file" accept="image/*" class="hidden" />
+                        <button type="button" onclick="triggerPortraitUpload()"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-[var(--accent)] text-white">
+                            <i class="fa-solid fa-camera text-[10px]"></i>
+                            <span>Upload</span>
+                        </button>
+                        <button id="bw-toggle-btn" type="button" onclick="togglePortraitBW()"
+                            class="px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-wider uppercase hover:bg-neutral-800">B&amp;W</button>
+                        <button type="button" onclick="adjustPortraitScale(-0.08)"
+                            class="w-6 h-6 rounded-full flex items-center justify-center hover:bg-neutral-800 text-[10px]"><i
+                                class="fa-solid fa-minus"></i></button>
+                        <button type="button" onclick="adjustPortraitScale(0.08)"
+                            class="w-6 h-6 rounded-full flex items-center justify-center hover:bg-neutral-800 text-[10px]"><i
+                                class="fa-solid fa-plus"></i></button>
+                        <button type="button" onclick="resetPortrait()"
+                            class="w-6 h-6 rounded-full flex items-center justify-center hover:text-[var(--accent)] text-[10px]"><i
+                                class="fa-solid fa-rotate-left"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                class="relative z-20 max-w-[1400px] w-full mx-auto px-5 sm:px-8 pb-10 sm:pb-12 pt-4 lg:pt-0 mt-auto pointer-events-none">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+                    <div class="lg:col-span-4 space-y-3 pointer-events-auto">
+                        <p class="font-script text-3xl sm:text-4xl opacity-90 leading-none -mb-1">Hello, I'm</p>
+                        <h1
+                            class="font-display text-5xl sm:text-6xl xl:text-[4.25rem] uppercase leading-[0.92] tracking-tight">
+                            HEMAYUTHIKESH<br />KOMMOJU
+                        </h1>
+                        <p
+                            class="text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase text-[var(--accent)] pt-1">
+                            FULL-STACK, SPRING BOOT &amp; ANDROID DEVELOPER
+                        </p>
+                        <p class="text-xs sm:text-[13px] text-[var(--text-muted)] leading-relaxed max-w-xs">
+                            Building scalable Java Spring Boot &amp; PostgreSQL APIs, React web apps, and Android
+                            experiences with clean architecture.
+                        </p>
+                        <div class="pt-2 flex items-center gap-2 text-[10px] font-semibold tracking-[0.16em] uppercase">
+                            <span class="w-2 h-2 rounded-full bg-[var(--accent)] shrink-0"></span>
+                            <span>AGE 19 (BORN JUN 18, 2007) &middot; CHENNAI, INDIA</span>
+                        </div>
+                    </div>
+
+                    <div class="hidden lg:block lg:col-span-4"></div>
+
+                    <div
+                        class="lg:col-span-4 flex flex-col lg:items-end justify-between gap-8 lg:gap-14 pointer-events-auto">
+                        <div class="flex items-start gap-3 max-w-[240px] lg:mr-2">
+                            <span class="text-[var(--accent)] text-lg leading-none mt-0.5 shrink-0">✦</span>
+                            <p class="text-xs sm:text-[13px] text-[var(--text-muted)] leading-relaxed">
+                                Turning complex backend logic into seamless digital experiences.
+                            </p>
+                        </div>
+
+                        <div
+                            class="grid grid-cols-3 lg:grid-cols-1 gap-4 w-full lg:w-auto lg:min-w-[210px] border-t lg:border-t-0 border-[var(--border-hairline)] pt-5 lg:pt-0">
+                            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-end gap-1 lg:gap-4">
+                                <span
+                                    class="font-display text-3xl sm:text-4xl text-[var(--accent)] leading-none">8+</span>
+                                <span
+                                    class="text-[10px] font-semibold tracking-[0.16em] uppercase leading-tight lg:w-28">INTERNSHIPS
+                                    &amp; ROLES</span>
+                            </div>
+                            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-end gap-1 lg:gap-4">
+                                <span id="stat-project-count"
+                                    class="font-display text-3xl sm:text-4xl text-[var(--accent)] leading-none">11+</span>
+                                <span
+                                    class="text-[10px] font-semibold tracking-[0.16em] uppercase leading-tight lg:w-28">PROJECTS
+                                    BUILT</span>
+                            </div>
+                            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-end gap-1 lg:gap-4">
+                                <span
+                                    class="font-display text-3xl sm:text-4xl text-[var(--accent)] leading-none">12+</span>
+                                <span
+                                    class="text-[10px] font-semibold tracking-[0.16em] uppercase leading-tight lg:w-28">CERTIFICATIONS</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. SECTION 2: SELECTED PROJECTS ==================== -->
+        <section id="projects" class="border-b border-[var(--border-hairline)]">
+            <div class="max-w-[1400px] mx-auto px-5 sm:px-8 py-16 sm:py-24">
+                <div
+                    class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[var(--border-hairline)] reveal">
+                    <div>
+                        <span
+                            class="block text-[10px] font-semibold tracking-[0.24em] uppercase text-[var(--accent)] mb-1">
+                            POSTGRESQL-BACKED SHOWCASE
+                        </span>
+                        <h2 class="font-display text-4xl sm:text-5xl uppercase tracking-wide">SELECTED PROJECTS</h2>
+                    </div>
+
+                    <div id="project-filters"
+                        class="flex flex-wrap items-center gap-2 sm:gap-5 text-[11px] font-semibold tracking-[0.18em] uppercase">
+                        <button data-filter="ALL" id="filter-all-btn"
+                            class="project-filter-btn text-[var(--accent)] border-b-2 border-[var(--accent)] pb-1 transition-colors">ALL
+                            (11)</button>
+                        <button data-filter="FULL-STACK"
+                            class="project-filter-btn text-[var(--text-muted)] border-b-2 border-transparent pb-1 transition-colors">FULL-STACK</button>
+                        <button data-filter="AI & SYSTEMS"
+                            class="project-filter-btn text-[var(--text-muted)] border-b-2 border-transparent pb-1 transition-colors">AI
+                            &amp; SYSTEMS</button>
+                        <button data-filter="NETWORKING"
+                            class="project-filter-btn text-[var(--text-muted)] border-b-2 border-transparent pb-1 transition-colors">NETWORKING</button>
+                    </div>
+                </div>
+
+                <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-12 pt-10">
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 4. SECTION 3: EDUCATION, SKILLS & EXPERIENCE ==================== -->
+        <section id="experience" class="border-b border-[var(--border-hairline)]">
+            <div class="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12">
+                <div
+                    class="lg:col-span-4 px-5 sm:px-8 py-14 sm:py-16 border-b lg:border-b-0 lg:border-r border-[var(--border-hairline)] reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl uppercase tracking-wide mb-8">EDUCATION &amp; SKILLS
+                    </h2>
+
+                    <div class="mb-10">
+                        <h3 class="text-[11px] font-bold tracking-[0.22em] uppercase text-[var(--accent)] mb-5">
+                            EDUCATION</h3>
+                        <div class="space-y-5">
+                            <div class="pb-4 border-b border-[var(--border-hairline)]">
+                                <div class="flex items-baseline justify-between gap-2">
+                                    <h4 class="text-sm font-semibold">B.E. Computer Science &amp; Engineering</h4>
+                                    <span
+                                        class="text-[10px] font-bold tracking-wider text-[var(--accent)] shrink-0">2024
+                                        – 2028</span>
+                                </div>
+                                <p class="text-xs text-[var(--text-muted)] mt-1">
+                                    Sathyabama Institute of Science and Technology, Chennai (Reg: 44110389)
+                                </p>
+                            </div>
+                            <div class="pb-4 border-b border-[var(--border-hairline)]">
+                                <div class="flex items-baseline justify-between gap-2">
+                                    <h4 class="text-sm font-semibold">AWS Student Developer</h4>
+                                    <span
+                                        class="text-[10px] font-bold tracking-wider text-[var(--accent)] shrink-0">2025
+                                        – PRESENT</span>
+                                </div>
+                                <p class="text-xs text-[var(--text-muted)] mt-1">Cloud Hackathons &amp; CTF Organizer,
+                                    Sathyabama</p>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-semibold">Personal Profile</h4>
+                                <p class="text-xs text-[var(--text-muted)] mt-1">
+                                    Age 19 &middot; Born June 18, 2007 &middot; Chennai, Tamil Nadu
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-[11px] font-bold tracking-[0.22em] uppercase text-[var(--accent)] mb-4">ALL
+                            SKILLS</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">JAVA</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">SPRING
+                                BOOT</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">POSTGRESQL</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">SPRING
+                                DATA JPA</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">REST
+                                API</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">REACT</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">JAVASCRIPT</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">TYPESCRIPT</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">KOTLIN</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">PYTHON</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">C</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">ANDROID
+                                STUDIO</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">JETPACK
+                                COMPOSE</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">FIREBASE</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">SQL
+                                / SQLITE</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">AWS
+                                CLOUD</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">CISCO
+                                PACKET TRACER</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">FIGMA
+                                UI/UX</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">POWER
+                                BI</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">MATLAB</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">GIT
+                                &amp; GITHUB</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">CYBERSECURITY</span>
+                            <span
+                                class="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] transition-colors">KALI
+                                LINUX</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="lg:col-span-5 px-5 sm:px-8 py-14 sm:py-16 border-b lg:border-b-0 lg:border-r border-[var(--border-hairline)] reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl uppercase tracking-wide mb-8">EXPERIENCE</h2>
+                    <div class="relative space-y-6">
+                        <div class="absolute left-[46px] top-4 bottom-4 w-px bg-[var(--border-strong)]"
+                            aria-hidden="true"></div>
+                        <div class="relative flex items-start gap-4">
+                            <span class="font-display text-lg text-[var(--accent)] w-6 shrink-0 pt-1">01</span>
+                            <div
+                                class="relative z-10 w-8 h-8 rounded-full bg-[var(--bg-void)] border border-[var(--accent)] flex items-center justify-center text-[var(--accent)] shrink-0 mt-0.5">
+                                <i class="fa-brands fa-aws text-xs"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-bold tracking-[0.16em] uppercase text-[var(--accent)]">AWS
+                                    STUDENT DEVELOPER</h3>
+                                <p class="text-xs text-[var(--text-muted)] leading-relaxed mt-1">Organizing 5-hour cloud
+                                    hackathons, technical events, and Cloud CTFs at Sathyabama.</p>
+                            </div>
+                        </div>
+                        <div class="relative flex items-start gap-4">
+                            <span class="font-display text-lg text-[var(--accent)] w-6 shrink-0 pt-1">02</span>
+                            <div
+                                class="relative z-10 w-8 h-8 rounded-full bg-[var(--bg-void)] border border-[var(--accent)] flex items-center justify-center text-[var(--accent)] shrink-0 mt-0.5">
+                                <i class="fa-solid fa-compass text-xs"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-bold tracking-[0.16em] uppercase text-[var(--accent)]">ZIDIO
+                                    DEVELOPMENT</h3>
+                                <p class="text-xs text-[var(--text-muted)] leading-relaxed mt-1">Mobile App Development
+                                    Intern; designed Project COMPASS UI in Figma &amp; GitHub.</p>
+                            </div>
+                        </div>
+                        <div class="relative flex items-start gap-4">
+                            <span class="font-display text-lg text-[var(--accent)] w-6 shrink-0 pt-1">03</span>
+                            <div
+                                class="relative z-10 w-8 h-8 rounded-full bg-[var(--bg-void)] border border-[var(--accent)] flex items-center justify-center text-[var(--accent)] shrink-0 mt-0.5">
+                                <i class="fa-brands fa-android text-xs"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-bold tracking-[0.16em] uppercase text-[var(--accent)]">CODEVEDX
+                                    &amp; PRODIGY INFOTECH</h3>
+                                <p class="text-xs text-[var(--text-muted)] leading-relaxed mt-1">Android Development
+                                    Intern; built production Android apps with Java/Kotlin &amp; Firebase.</p>
+                            </div>
+                        </div>
+                        <div class="relative flex items-start gap-4">
+                            <span class="font-display text-lg text-[var(--accent)] w-6 shrink-0 pt-1">04</span>
+                            <div
+                                class="relative z-10 w-8 h-8 rounded-full bg-[var(--bg-void)] border border-[var(--accent)] flex items-center justify-center text-[var(--accent)] shrink-0 mt-0.5">
+                                <i class="fa-solid fa-shield-halved text-xs"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-bold tracking-[0.16em] uppercase text-[var(--accent)]">FUTURE
+                                    INTERNS &amp; CISCO AICTE</h3>
+                                <p class="text-xs text-[var(--text-muted)] leading-relaxed mt-1">Cybersecurity Intern;
+                                    earned LOR, Cisco Networking, Ethical Hacker &amp; AI coursework.</p>
+                            </div>
+                        </div>
+                        <div class="relative flex items-start gap-4">
+                            <span class="font-display text-lg text-[var(--accent)] w-6 shrink-0 pt-1">05</span>
+                            <div
+                                class="relative z-10 w-8 h-8 rounded-full bg-[var(--bg-void)] border border-[var(--accent)] flex items-center justify-center text-[var(--accent)] shrink-0 mt-0.5">
+                                <i class="fa-solid fa-chart-line text-xs"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-bold tracking-[0.16em] uppercase text-[var(--accent)]">BLUESTOCK
+                                    FINTECH</h3>
+                                <p class="text-xs text-[var(--text-muted)] leading-relaxed mt-1">Virtual Data Analyst
+                                    Intern; built ListedIndia SQLite database &amp; Power BI dashboards.</p>
+                            </div>
+                        </div>
+                        <div class="relative flex items-start gap-4">
+                            <span class="font-display text-lg text-[var(--accent)] w-6 shrink-0 pt-1">06</span>
+                            <div
+                                class="relative z-10 w-8 h-8 rounded-full bg-[var(--bg-void)] border border-[var(--accent)] flex items-center justify-center text-[var(--accent)] shrink-0 mt-0.5">
+                                <i class="fa-solid fa-mobile-screen-button text-xs"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-bold tracking-[0.16em] uppercase text-[var(--accent)]">CODEALPHA
+                                    &amp; CODSOFT</h3>
+                                <p class="text-xs text-[var(--text-muted)] leading-relaxed mt-1">App Development Intern;
+                                    delivered mobile utilities and earned official Letter of Recommendation.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="lg:col-span-3 crimson-quote-card px-7 sm:px-9 py-14 sm:py-16 flex flex-col justify-between min-h-[380px] reveal">
+                    <div>
+                        <span
+                            class="block font-display text-7xl text-white/90 leading-none select-none -mb-2">&ldquo;</span>
+                        <blockquote class="text-lg sm:text-xl font-medium text-white leading-relaxed mt-2">
+                            Great engineering is not just how clean the code looks, but how reliably it scales in
+                            production.
+                        </blockquote>
+                        <p class="font-script text-4xl sm:text-5xl text-white/95 mt-8">Yuthikesh</p>
+                    </div>
+                    <div class="pt-10 border-t border-white/15 mt-8">
+                        <p class="text-[10px] font-bold tracking-[0.22em] uppercase text-white/80 leading-relaxed">
+                            SPRING BOOT &middot; POSTGRESQL &middot; FULL-STACK
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 5. SECTION 4: CERTIFICATIONS ==================== -->
+        <section id="certifications" class="border-b border-[var(--border-hairline)]">
+            <div class="max-w-[1400px] mx-auto px-5 sm:px-8 py-16 sm:py-24">
+                <div
+                    class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[var(--border-hairline)] reveal">
+                    <div>
+                        <span
+                            class="block text-[10px] font-semibold tracking-[0.24em] uppercase text-[var(--accent)] mb-1">VERIFIED
+                            CREDENTIALS</span>
+                        <h2 class="font-display text-4xl sm:text-5xl uppercase tracking-wide">CERTIFICATIONS</h2>
+                    </div>
+
+                    <div id="cert-filters"
+                        class="flex flex-wrap items-center gap-2 sm:gap-5 text-[11px] font-semibold tracking-[0.18em] uppercase">
+                        <button data-cert-filter="ALL"
+                            class="cert-filter-btn text-[var(--accent)] border-b-2 border-[var(--accent)] pb-1 transition-colors">ALL
+                            (12)</button>
+                        <button data-cert-filter="CYBERSECURITY"
+                            class="cert-filter-btn text-[var(--text-muted)] border-b-2 border-transparent pb-1 transition-colors">CYBERSECURITY</button>
+                        <button data-cert-filter="AI & CLOUD"
+                            class="cert-filter-btn text-[var(--text-muted)] border-b-2 border-transparent pb-1 transition-colors">AI
+                            &amp; CLOUD</button>
+                        <button data-cert-filter="MOBILE & DEV"
+                            class="cert-filter-btn text-[var(--text-muted)] border-b-2 border-transparent pb-1 transition-colors">MOBILE
+                            &amp; DEV</button>
+                    </div>
+                </div>
+
+                <div id="certifications-grid"
+                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-l border-t border-[var(--border-hairline)] mt-10">
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 6. SECTION 5: CONTACT & FOOTER ==================== -->
+        <section id="contact">
+            <div class="max-w-[1400px] mx-auto px-5 sm:px-8 py-16 sm:py-24">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    <div class="lg:col-span-4 space-y-5 reveal">
+                        <h2 class="font-display text-5xl sm:text-6xl uppercase leading-[0.92]">
+                            LET'S WORK<br />
+                            TOGETHER<span class="text-[var(--accent)] ml-1.5">+</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed max-w-xs">
+                            I'm currently open for internships, full-stack &amp; Android projects, and technical
+                            collaborations.
+                        </p>
+                        <div class="pt-2">
+                            <button type="button" onclick="openContactModal()"
+                                class="inline-flex items-center gap-3 px-6 py-3.5 bg-[var(--bg-charcoal)] border border-[var(--border-strong)] hover:border-[var(--accent)] text-xs font-bold tracking-[0.2em] uppercase transition-all group">
+                                <span
+                                    class="text-[var(--accent)] group-hover:translate-x-1 transition-transform">&rarr;</span>
+                                <span>SEND A MESSAGE</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div
+                        class="lg:col-span-4 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] reveal">
+                        <button type="button" onclick="copyToClipboard('yuthikesh2012@gmail.com', 'Email')"
+                            class="w-full py-3.5 flex items-center justify-between gap-3 text-left group hover:bg-[var(--bg-charcoal)] px-2 transition-colors">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <span
+                                    class="w-8 h-8 rounded-full border border-[var(--accent)]/70 flex items-center justify-center text-[var(--accent)] shrink-0 text-xs"><i
+                                        class="fa-solid fa-envelope"></i></span>
+                                <span class="text-xs sm:text-sm truncate">yuthikesh2012@gmail.com</span>
+                            </div>
+                            <span
+                                class="text-[10px] font-semibold tracking-widest uppercase text-[var(--text-muted)] group-hover:text-[var(--accent)] shrink-0">COPY</span>
+                        </button>
+
+                        <button type="button"
+                            onclick="copyToClipboard('https://github.com/yuthikesh2012-bot', 'GitHub URL')"
+                            class="w-full py-3.5 flex items-center justify-between gap-3 text-left group hover:bg-[var(--bg-charcoal)] px-2 transition-colors">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <span
+                                    class="w-8 h-8 rounded-full border border-[var(--accent)]/70 flex items-center justify-center text-[var(--accent)] shrink-0 text-xs"><i
+                                        class="fa-brands fa-github"></i></span>
+                                <span class="text-xs sm:text-sm truncate">github.com/yuthikesh2012-bot</span>
+                            </div>
+                            <span
+                                class="text-[10px] font-semibold tracking-widest uppercase text-[var(--text-muted)] group-hover:text-[var(--accent)] shrink-0">COPY</span>
+                        </button>
+
+                        <button type="button"
+                            onclick="copyToClipboard('https://www.linkedin.com/in/hemayuthikesh-babu-kommoju-948a45348/', 'LinkedIn URL')"
+                            class="w-full py-3.5 flex items-center justify-between gap-3 text-left group hover:bg-[var(--bg-charcoal)] px-2 transition-colors">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <span
+                                    class="w-8 h-8 rounded-full border border-[var(--accent)]/70 flex items-center justify-center text-[var(--accent)] shrink-0 text-xs"><i
+                                        class="fa-brands fa-linkedin-in"></i></span>
+                                <span
+                                    class="text-xs sm:text-sm truncate">linkedin.com/in/hemayuthikesh-babu-kommoju</span>
+                            </div>
+                            <span
+                                class="text-[10px] font-semibold tracking-widest uppercase text-[var(--text-muted)] group-hover:text-[var(--accent)] shrink-0">COPY</span>
+                        </button>
+
+                        <button type="button" onclick="copyToClipboard('+91 76959 81099', 'Phone number')"
+                            class="w-full py-3.5 flex items-center justify-between gap-3 text-left group hover:bg-[var(--bg-charcoal)] px-2 transition-colors">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <span
+                                    class="w-8 h-8 rounded-full border border-[var(--accent)]/70 flex items-center justify-center text-[var(--accent)] shrink-0 text-xs"><i
+                                        class="fa-solid fa-phone"></i></span>
+                                <span class="text-xs sm:text-sm truncate">+91 76959 81099</span>
+                            </div>
+                            <span
+                                class="text-[10px] font-semibold tracking-widest uppercase text-[var(--text-muted)] group-hover:text-[var(--accent)] shrink-0">COPY</span>
+                        </button>
+
+                        <button type="button" onclick="copyToClipboard('Chennai, Tamil Nadu, India', 'Location')"
+                            class="w-full py-3.5 flex items-center justify-between gap-3 text-left group hover:bg-[var(--bg-charcoal)] px-2 transition-colors">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <span
+                                    class="w-8 h-8 rounded-full border border-[var(--accent)]/70 flex items-center justify-center text-[var(--accent)] shrink-0 text-xs"><i
+                                        class="fa-solid fa-location-dot"></i></span>
+                                <span class="text-xs sm:text-sm truncate">Chennai, Tamil Nadu, India</span>
+                            </div>
+                            <span
+                                class="text-[10px] font-semibold tracking-widest uppercase text-[var(--text-muted)] group-hover:text-[var(--accent)] shrink-0">COPY</span>
+                        </button>
+                    </div>
+
+                    <div class="lg:col-span-4 flex justify-center lg:justify-end reveal">
+                        <div class="relative w-full max-w-[360px] pt-6 pb-4">
+                            <div class="relative flex items-end justify-center gap-3">
+                                <div class="relative mb-1 shrink-0">
+                                    <div
+                                        class="w-11 h-14 rounded-b-lg rounded-t-sm bg-[#141414] border border-[#242424] flex items-center justify-center">
+                                        <span class="font-display text-xs text-neutral-500">HK</span>
+                                    </div>
+                                </div>
+                                <div class="relative flex-1 max-w-[270px]">
+                                    <div
+                                        class="aspect-[16/10] rounded-t-xl bg-[#0b0b0b] border-[4px] border-[#1f1f1f] p-3.5 flex flex-col justify-between overflow-hidden relative">
+                                        <div
+                                            class="flex items-center justify-between text-[7px] font-semibold tracking-[0.2em] text-neutral-500 uppercase">
+                                            <span>SPRING BOOT // PGSQL</span>
+                                            <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)]"></span>
+                                        </div>
+                                        <div class="my-auto">
+                                            <p
+                                                class="font-display text-base sm:text-lg leading-[1.02] tracking-wide uppercase text-white">
+                                                FULL-STACK<br />
+                                                <span class="text-[var(--accent)]">PORTFOLIO</span><br />
+                                                ARCHITECTURE
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="h-3 -mx-3 rounded-b-xl bg-[#1a1a1a] border-t border-[#333]"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="border-t border-[var(--border-hairline)]">
+                <div
+                    class="max-w-[1400px] mx-auto px-5 sm:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] tracking-[0.14em] uppercase text-[var(--text-muted)]">
+                    <span>&copy; <span id="current-year"></span> KOMMOJU HEMAYUTHIKESH BABU. ALL RIGHTS RESERVED.</span>
+                    <div class="flex items-center gap-5">
+                        <a href="https://github.com/yuthikesh2012-bot" target="_blank" rel="noopener noreferrer"
+                            class="hover:text-[var(--accent)] transition-colors">GITHUB</a>
+                        <a href="https://www.linkedin.com/in/hemayuthikesh-babu-kommoju-948a45348/" target="_blank"
+                            rel="noopener noreferrer" class="hover:text-[var(--accent)] transition-colors">LINKEDIN</a>
+                        <a href="mailto:yuthikesh2012@gmail.com"
+                            class="hover:text-[var(--accent)] transition-colors">EMAIL</a>
+                    </div>
+                </div>
+            </footer>
+        </section>
+    </main>
+
+    <!-- ==================== PROJECT DETAIL MODAL ==================== -->
+    <div id="project-modal"
+        class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+        <div
+            class="relative w-full max-w-2xl bg-[var(--bg-charcoal)] border border-[var(--border-strong)] p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <button type="button" onclick="closeProjectModal()"
+                class="absolute top-5 right-5 w-9 h-9 flex items-center justify-center border border-[var(--border-strong)] hover:border-[var(--accent)]">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-2">
+                <span id="modal-project-index" class="font-display text-2xl text-[var(--accent)]">01</span>
+                <span id="modal-project-category"
+                    class="text-[10px] font-bold tracking-[0.2em] uppercase text-[var(--text-muted)]">FULL-STACK</span>
+            </div>
+            <h3 id="modal-project-title" class="font-display text-3xl sm:text-4xl uppercase tracking-wide mb-3">PROJECT
+                TITLE</h3>
+            <p id="modal-project-summary" class="text-sm text-[var(--text-muted)] leading-relaxed mb-6"></p>
+            <div class="mb-6">
+                <h4 class="text-[10px] font-bold tracking-[0.22em] uppercase text-[var(--accent)] mb-3">ARCHITECTURE
+                    HIGHLIGHTS</h4>
+                <ul id="modal-project-highlights" class="space-y-2 text-xs sm:text-sm"></ul>
+            </div>
+            <div class="mb-7">
+                <h4 class="text-[10px] font-bold tracking-[0.22em] uppercase text-[var(--accent)] mb-3">TECH STACK</h4>
+                <div id="modal-project-tech" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 pt-4 border-t border-[var(--border-hairline)]">
+                <a id="modal-project-github" href="https://github.com/yuthikesh2012-bot/Project" target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2.5 px-5 py-3 bg-[var(--accent)] text-white text-xs font-bold tracking-[0.18em] uppercase">
+                    <i class="fa-brands fa-github text-sm"></i>
+                    <span>VIEW ON GITHUB</span>
+                </a>
+                <button type="button" onclick="closeProjectModal()"
+                    class="px-5 py-3 border border-[var(--border-strong)] text-xs font-bold tracking-[0.18em] uppercase">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CONTACT MESSAGE MODAL ==================== -->
+    <div id="contact-modal"
+        class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+        <div
+            class="relative w-full max-w-lg bg-[var(--bg-charcoal)] border border-[var(--border-strong)] p-6 sm:p-8 shadow-2xl">
+            <button type="button" onclick="closeContactModal()"
+                class="absolute top-5 right-5 w-9 h-9 flex items-center justify-center border border-[var(--border-strong)] hover:border-[var(--accent)]">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <span class="block text-[10px] font-bold tracking-[0.22em] uppercase text-[var(--accent)] mb-1">POSTGRESQL
+                PERSISTENCE</span>
+            <h3 class="font-display text-3xl uppercase tracking-wide mb-5">SEND A MESSAGE</h3>
+
+            <form id="contact-form" class="space-y-4">
+                <div>
+                    <label for="sender-name"
+                        class="block text-[10px] font-semibold tracking-[0.18em] uppercase text-[var(--text-muted)] mb-1.5">YOUR
+                        NAME</label>
+                    <input id="sender-name" type="text" required placeholder="Alex Rivera"
+                        class="w-full px-3.5 py-2.5 bg-[var(--bg-void)] border border-[var(--border-strong)] text-sm focus:outline-none focus:border-[var(--accent)]" />
+                </div>
+                <div>
+                    <label for="sender-email"
+                        class="block text-[10px] font-semibold tracking-[0.18em] uppercase text-[var(--text-muted)] mb-1.5">EMAIL
+                        ADDRESS</label>
+                    <input id="sender-email" type="email" required placeholder="alex@company.com"
+                        class="w-full px-3.5 py-2.5 bg-[var(--bg-void)] border border-[var(--border-strong)] text-sm focus:outline-none focus:border-[var(--accent)]" />
+                </div>
+                <div>
+                    <label for="sender-message"
+                        class="block text-[10px] font-semibold tracking-[0.18em] uppercase text-[var(--text-muted)] mb-1.5">MESSAGE</label>
+                    <textarea id="sender-message" rows="4" required placeholder="Tell me about your role or project..."
+                        class="w-full px-3.5 py-2.5 bg-[var(--bg-void)] border border-[var(--border-strong)] text-sm focus:outline-none focus:border-[var(--accent)] resize-none"></textarea>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                    <button type="submit" id="contact-submit-btn"
+                        class="px-6 py-3 bg-[var(--accent)] text-white text-xs font-bold tracking-[0.18em] uppercase">
+                        SAVE TO BACKEND
+                    </button>
+                    <button type="button" onclick="openInMailApp()"
+                        class="px-5 py-3 border border-[var(--border-strong)] text-xs font-bold tracking-[0.18em] uppercase">
+                        OPEN IN MAIL APP
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin.startsWith("http") ? "/api" : "http://localhost:8080/api";
+        const THEME_STORAGE_KEY = "yuthikesh_theme_config";
+        const DEFAULT_PORTRAIT = "/ytuhik_2.png";
+        let adminPin = sessionStorage.getItem("yuthikesh_admin_pin") || "";
+
+        /* ============================================================
+           1. THEME SETTINGS ENGINE
+           ============================================================ */
+        let currentTheme = {
+            preset: "crimson-dark",
+            accentColor: "#dc141e",
+            grainEnabled: true
+        };
+
+        function shadeHex(hex, percent) {
+            const num = parseInt(hex.replace("#", ""), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = Math.min(255, Math.max(0, (num >> 16) + amt));
+            const G = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amt));
+            const B = Math.min(255, Math.max(0, (num & 0x0000FF) + amt));
+            return "#" + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+        }
+
+        function applyTheme(theme) {
+            currentTheme = { ...currentTheme, ...theme };
+            document.documentElement.setAttribute("data-theme", currentTheme.preset);
+            document.documentElement.style.setProperty("--accent", currentTheme.accentColor);
+            document.documentElement.style.setProperty("--accent-bright", shadeHex(currentTheme.accentColor, 12));
+            document.documentElement.style.setProperty("--accent-dark", shadeHex(currentTheme.accentColor, -35));
+
+            document.getElementById("hero").classList.toggle("no-grain", !currentTheme.grainEnabled);
+            document.getElementById("accent-color-picker").value = currentTheme.accentColor;
+            document.getElementById("accent-hex-label").textContent = currentTheme.accentColor.toUpperCase();
+            document.getElementById("grain-toggle").checked = currentTheme.grainEnabled;
+
+            localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(currentTheme));
+        }
+
+        function applyThemePreset(preset, accentColor) {
+            applyTheme({ preset, accentColor });
+            showToast(`Theme: ${preset.toUpperCase()}`);
+        }
+
+        function toggleThemeDrawer(forceState) {
+            const drawer = document.getElementById("theme-drawer");
+            const isOpen = !drawer.classList.contains("translate-x-full");
+            const nextState = typeof forceState === "boolean" ? forceState : !isOpen;
+            drawer.classList.toggle("translate-x-full", !nextState);
+        }
+
+        document.getElementById("accent-color-picker").addEventListener("input", e => applyTheme({ accentColor: e.target.value }));
+        document.getElementById("grain-toggle").addEventListener("change", e => applyTheme({ grainEnabled: e.target.checked }));
+
+        async function saveThemeToBackend() {
+            if (!adminPin) {
+                toggleThemeDrawer(false);
+                openAdminDrawer();
+                showToast("Unlock Admin Studio first to sync theme to PostgreSQL.");
+                return;
+            }
+            try {
+                const res = await fetch(`${API_BASE}/theme`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json", "X-Admin-Pin": adminPin },
+                    body: JSON.stringify(currentTheme)
+                });
+                if (!res.ok) throw new Error("Unauthorized or offline");
+                showToast("Theme synced to PostgreSQL!");
+            } catch (err) {
+                showToast("Failed to sync theme (Check PIN or backend).");
+            }
+        }
+
+        /* ============================================================
+           2. PROJECTS, VISUAL MOCKUPS & POSTGRESQL INTEGRATION
+           ============================================================ */
+        const customMockups = {
+            "01": `<div class="w-full h-full bg-[#0a0a0a] p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-[9px] tracking-widest uppercase text-neutral-400">
+          <span class="font-bold text-white">SPLIT<span class="text-[var(--accent)]">WISE</span></span>
+          <span>GROUP BALANCES</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 my-2">
+          <div class="bg-[#141414] border border-[#222] p-2"><div class="text-[8px] text-neutral-500">TOTAL</div><div class="font-display text-lg text-white">₹24,800</div></div>
+          <div class="bg-[#141414] border border-[var(--accent)]/40 p-2"><div class="text-[8px] text-neutral-500">YOU OWE</div><div class="font-display text-lg text-[var(--accent)]">₹1,450</div></div>
+          <div class="bg-[#141414] border border-[#222] p-2"><div class="text-[8px] text-neutral-500">SETTLED</div><div class="font-display text-lg text-neutral-200">92%</div></div>
+        </div>
+        <div class="flex items-end gap-1.5 h-10 pt-1">
+          <div class="flex-1 bg-[#222] h-[45%]"></div><div class="flex-1 bg-[var(--accent)] h-[85%]"></div><div class="flex-1 bg-[#222] h-[60%]"></div>
+          <div class="flex-1 bg-[var(--accent)]/70 h-[95%]"></div><div class="flex-1 bg-[#222] h-[50%]"></div><div class="flex-1 bg-[var(--accent)] h-[75%]"></div>
+        </div>
+      </div>`,
+            "04": `<div class="w-full h-full bg-[#f2f2f2] text-[#0a0a0a] p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-[9px] font-bold tracking-widest uppercase">
+          <span>QUIZ // 04 OF 08</span><span class="px-1.5 py-0.5 bg-[var(--accent)] text-white">00:18</span>
+        </div>
+        <div class="font-display text-xl leading-tight uppercase my-1">WHICH COMPLEXITY IS MERGE SORT?</div>
+        <div class="grid grid-cols-2 gap-1.5 text-[9px] font-semibold">
+          <div class="p-1.5 border border-neutral-300 bg-white">A. O(n²)</div>
+          <div class="p-1.5 bg-[#0a0a0a] text-white border border-[#0a0a0a]">B. O(n log n) ✓</div>
+        </div>
+      </div>`,
+            "05": `<div class="w-full h-full bg-gradient-to-br from-[#0e0e0e] via-[#1a0507] to-[#060606] p-4 flex items-center justify-between">
+        <div class="space-y-1.5">
+          <span class="text-[8px] font-bold tracking-[0.2em] uppercase text-[var(--accent)]">AR // LAYER 03</span>
+          <div class="font-display text-xl text-white leading-none uppercase">HUMAN<br/>ANATOMY</div>
+          <div class="text-[8px] text-neutral-400">3D SPATIAL OVERLAY</div>
+        </div>
+        <div class="w-20 h-20 rounded-full border border-[var(--accent)]/60 flex items-center justify-center">
+          <div class="w-14 h-14 rounded-full border border-dashed border-white/30 flex items-center justify-center">
+            <i class="fa-solid fa-vr-cardboard text-[var(--accent)] text-xl"></i>
+          </div>
+        </div>
+      </div>`,
+            "06": `<div class="w-full h-full bg-[#0a0a0a] p-4 flex flex-col justify-between">
+        <div class="flex justify-between text-[8px] font-bold tracking-widest text-neutral-400 uppercase">
+          <span>TOPOLOGY // VLAN-IOT</span><span class="text-[var(--accent)]">UP 99.9%</span>
+        </div>
+        <svg viewBox="0 0 220 75" class="w-full h-16">
+          <line x1="110" y1="15" x2="40" y2="58" stroke="var(--accent)" stroke-width="1.5" />
+          <line x1="110" y1="15" x2="110" y2="58" stroke="#444" stroke-width="1.5" />
+          <line x1="110" y1="15" x2="180" y2="58" stroke="var(--accent)" stroke-width="1.5" />
+          <circle cx="110" cy="15" r="8" fill="var(--accent)" />
+          <circle cx="40" cy="58" r="6" fill="#1c1c1c" stroke="#f5f5f5" stroke-width="1.2" />
+          <circle cx="110" cy="58" r="6" fill="#1c1c1c" stroke="#f5f5f5" stroke-width="1.2" />
+          <circle cx="180" cy="58" r="6" fill="#1c1c1c" stroke="#f5f5f5" stroke-width="1.2" />
+        </svg>
+        <div class="text-[8px] tracking-widest text-neutral-500 uppercase">REDUNDANT SMART-AGRI MESH</div>
+      </div>`,
+            "07": `<div class="w-full h-full bg-[#0c0c0c] p-4 flex items-center justify-between">
+        <div class="space-y-1">
+          <span class="text-[8px] font-bold tracking-[0.2em] text-[var(--accent)] uppercase">CV // 21 LANDMARKS</span>
+          <div class="font-display text-lg text-white uppercase leading-tight">ROBOTIC<br/>HAND TRACKER</div>
+          <div class="text-[8px] text-neutral-400">SERIAL → ARDUINO SERVO</div>
+        </div>
+        <div class="w-16 h-16 border border-[#2a2a2a] bg-[#060606] flex items-center justify-center">
+          <i class="fa-solid fa-hand text-2xl text-[var(--accent)]"></i>
+        </div>
+      </div>`,
+            "08": `<div class="w-full h-full bg-[#090909] p-4 flex flex-col justify-between">
+        <div class="flex justify-between text-[8px] tracking-widest uppercase text-neutral-400">
+          <span>NLMS + SPECTRAL</span><span class="text-[var(--accent)]">SNR +14.2 dB</span>
+        </div>
+        <svg viewBox="0 0 220 60" class="w-full h-14">
+          <path d="M0,30 Q15,5 30,30 T60,30 T90,30 T120,30 T150,30 T180,30 T210,30" fill="none" stroke="#333" stroke-width="1.5" />
+          <path d="M0,30 Q15,16 30,30 T60,30 T90,30 T120,30 T150,30 T180,30 T210,30" fill="none" stroke="var(--accent)" stroke-width="2" />
+        </svg>
+        <div class="text-[8px] tracking-widest uppercase text-neutral-500">CLEAN SIGNAL CONVERGENCE</div>
+      </div>`,
+            "09": `<div class="w-full h-full bg-[#0b0b0b] p-4 flex flex-col justify-between">
+        <div class="flex justify-between text-[8px] tracking-widest uppercase text-neutral-400">
+          <span>DAA RESEARCH</span><span class="text-[var(--accent)]">O(n log n)</span>
+        </div>
+        <svg viewBox="0 0 220 64" class="w-full h-16">
+          <line x1="110" y1="4" x2="110" y2="60" stroke="#262626" stroke-dasharray="3 3" />
+          <circle cx="38" cy="20" r="3" fill="#666" /><circle cx="65" cy="48" r="3" fill="#666" />
+          <circle cx="102" cy="30" r="4" fill="var(--accent)" /><circle cx="118" cy="34" r="4" fill="var(--accent)" />
+          <line x1="102" y1="30" x2="118" y2="34" stroke="#f5f5f5" stroke-width="1.5" />
+          <circle cx="165" cy="18" r="3" fill="#666" /><circle cx="185" cy="46" r="3" fill="#666" />
+        </svg>
+        <div class="text-[8px] tracking-widest uppercase text-neutral-500">DIVIDE &amp; CONQUER STRIP MERGE</div>
+      </div>`,
+            "10": `<div class="w-full h-full bg-[#f5f5f5] text-[#060606] p-4 flex items-center justify-between">
+        <div>
+          <span class="text-[8px] font-bold tracking-[0.2em] uppercase text-[var(--accent)]">ZIDIO INTERNSHIP</span>
+          <div class="font-display text-xl uppercase leading-none mt-1">PROJECT<br/>COMPASS</div>
+          <div class="text-[8px] text-neutral-600 mt-1">FIGMA MOBILE UI</div>
+        </div>
+        <div class="w-14 h-24 rounded-lg bg-[#0a0a0a] border-2 border-[#262626] p-1.5 flex flex-col justify-between">
+          <div class="w-5 h-0.5 bg-neutral-700 mx-auto"></div>
+          <div class="w-full h-8 bg-[var(--accent)]/90 rounded-sm"></div>
+          <div class="space-y-1"><div class="h-1 bg-neutral-700 w-full"></div><div class="h-1 bg-neutral-800 w-2/3"></div></div>
+        </div>
+      </div>`,
+            "11": `<div class="w-full h-full bg-[#0a0a0a] p-4 flex flex-col justify-between">
+        <div class="flex justify-between text-[8px] font-bold tracking-widest uppercase">
+          <span class="text-white">LISTED<span class="text-[var(--accent)]">INDIA</span> BI</span><span class="text-neutral-500">BLUESTOCK</span>
+        </div>
+        <div class="flex items-end gap-2 h-14">
+          <div class="w-1/5 bg-[#1f1f1f] h-[40%]"></div><div class="w-1/5 bg-[#2a2a2a] h-[65%]"></div>
+          <div class="w-1/5 bg-[var(--accent)] h-[90%]"></div><div class="w-1/5 bg-[#2a2a2a] h-[55%]"></div>
+          <div class="w-1/5 bg-[var(--accent)]/80 h-[78%]"></div>
+        </div>
+        <div class="flex justify-between text-[8px] tracking-widest text-neutral-500 uppercase">
+          <span>SQLITE SCHEMA</span><span>POWER BI KPI</span>
+        </div>
+      </div>`
+        };
+
+        const fallbackProjects = [
+            { indexCode: "01", title: "SPLITWISE FULL-STACK", subtitle: "Spring Boot, PostgreSQL, React, Recharts", category: "FULL-STACK", summary: "Full-stack group expense-splitting platform featuring automated debt simplification, PostgreSQL persistence, and interactive Recharts analytics.", highlights: ["Normalized PostgreSQL schema for groups, transactions, and settlements.", "Spring Boot REST APIs with transactional balance recalculation.", "Real-time Recharts visual dashboards for spending breakdown."], tech: ["Java", "Spring Boot", "PostgreSQL", "React", "Recharts"], githubUrl: "https://github.com/yuthikesh2012-bot/Project" },
+            { indexCode: "02", title: "HYPERLOCAL MICRO-TASK MARKETPLACE", subtitle: "Spring Boot, PostgreSQL, TypeScript, React", category: "FULL-STACK", summary: "Peer-to-peer community service and micro-task platform backed by Java Spring Boot REST APIs and PostgreSQL.", highlights: ["Spring Boot REST architecture with role-based task lifecycle endpoints.", "PostgreSQL relational indexing for hyperlocal task discovery.", "TypeScript + React frontend with real-time status updates."], tech: ["Java", "Spring Boot", "PostgreSQL", "TypeScript", "React"], githubUrl: "https://github.com/yuthikesh2012-bot/Project" },
+            { indexCode: "03", title: "JARVIS-AI TACTICAL HUD", subtitle: "Python, MCP Tools, Local HUD Server", category: "AI & SYSTEMS", summary: "Personal AI assistant featuring a local Tactical HUD server integrated with MCP tools and real-time screen capture analysis.", highlights: ["Local Tactical HUD server on port 8765 with screen analysis modules.", "Custom MCP tool integrations for system automation.", "Configured with personalized creator architecture."], tech: ["Python", "MCP Tools", "WebSockets", "AI Automation"], githubUrl: "https://github.com/yuthikesh2012-bot/Project" },
+            { indexCode: "04", title: "INTERACTIVE REACT QUIZ", subtitle: "React, Vite, 3D Animations", category: "FULL-STACK", summary: "High-speed React + Vite 8-question timed quiz engine featuring smooth 3D card-flip transitions and live score analytics.", highlights: ["8-question timed quiz engine with instant feedback states.", "Fluid 3D CSS flip animations and keyboard-accessible controls."], tech: ["React", "Vite", "3D CSS Flip", "JavaScript"], githubUrl: "https://github.com/yuthikesh2012-bot/Project" },
+            { indexCode: "05", title: "AR HUMAN ANATOMY SYSTEM", subtitle: "Augmented Reality, Sathyabama", category: "AI & SYSTEMS", summary: "Interactive Augmented Reality 3D educational platform built at Sathyabama for exploring layered human anatomical structures.", highlights: ["Real-time 3D anatomical overlays for spatial medical learning."], tech: ["Augmented Reality", "3D Modeling", "Spatial UI"], githubUrl: "https://github.com/yuthikesh2012-bot/Project" },
+            { indexCode: "06", title: "RESILIENT ECO-VILLAGE NETWORK", subtitle: "Cisco Packet Tracer, IoT", category: "NETWORKING", summary: "Fault-tolerant IoT telemetry and smart agriculture community network topology architected in Cisco Packet Tracer.", highlights: ["Segmented VLANs & subnetting for smart agriculture IoT sensors."], tech: ["Cisco Packet Tracer", "IoT Telemetry", "VLANs"], githubUrl: "https://github.com/yuthikesh2012-bot/Project" },
+            { indexCode: "07", title: "VISION-CONTROLLED ROBOTIC HAND", subtitle: "OpenCV, MediaPipe, Arduino", category: "AI & SYSTEMS", summary: "Real-time computer-vision gesture tracking system mirroring live human finger movements onto servo-actuated robotic fingers.", highlights: ["21-point hand landmark tracking via OpenCV & MediaPipe."], tech: ["OpenCV", "MediaPipe", "Python", "Arduino"], githubUrl: "https://github.com/yuthikesh2012-bot/Project" },
+            { indexCode: "08", title: "ADAPTIVE NOISE CANCELLATION", subtitle: "MATLAB, Python, NLMS", category: "AI & SYSTEMS", summary: "Digital Signal Processing pipeline combining NLMS adaptive filtering with Spectral Subtraction in MATLAB and Python.", highlights: ["Hybrid NLMS adaptive filter + Spectral Subtraction architecture."], tech: ["MATLAB", "Python", "NLMS Filter", "DSP"], githubUrl: "https://github.com/yuthikesh2012-bot/Project" },
+            { indexCode: "09", title: "CLOSEST PAIR OF POINTS", subtitle: "Algorithms Research & DAA", category: "AI & SYSTEMS", summary: "Divide-and-conquer Design & Analysis of Algorithms (DAA) implementation with empirical benchmarks and formal research paper.", highlights: ["O(n log n) divide-and-conquer geometric proximity algorithm."], tech: ["Divide & Conquer", "DAA", "Python", "Research Paper"], githubUrl: "https://github.com/yuthikesh2012-bot/Project" },
+            { indexCode: "10", title: "PROJECT COMPASS UI", subtitle: "Figma, Android UI/UX, Zidio", category: "FULL-STACK", summary: "End-to-end mobile interface and navigation design system created in Figma during the Zidio Development Internship.", highlights: ["High-fidelity mobile screens and interactive Figma prototypes."], tech: ["Figma", "Android UI/UX", "Prototyping"], githubUrl: "https://github.com/yuthikesh2012-bot/Project" },
+            { indexCode: "11", title: "LISTEDINDIA ANALYTICS", subtitle: "SQLite, Power BI, Bluestock", category: "FULL-STACK", summary: "Financial market data pipeline and Power BI analytics suite built during the Bluestock Fintech Virtual Data Analyst Internship.", highlights: ["Designed normalized SQLite schema for listed equity datasets."], tech: ["SQLite", "Power BI", "SQL", "EDA"], githubUrl: "https://github.com/yuthikesh2012-bot/Project" }
+        ];
+
+        let activeProjects = [...fallbackProjects];
+
+        async function initBackendConnection() {
+            const dot = document.getElementById("backend-status-dot");
+            const text = document.getElementById("backend-status-text");
+
+            try {
+                const healthRes = await fetch(`${API_BASE}/health`);
+                if (!healthRes.ok) throw new Error("Unreachable");
+
+                dot.className = "h-2 w-2 rounded-full bg-emerald-500";
+                text.textContent = "POSTGRESQL LIVE";
+
+                await refreshProjects();
+
+                const themeRes = await fetch(`${API_BASE}/theme`);
+                if (themeRes.ok) applyTheme(await themeRes.json());
+            } catch (err) {
+                dot.className = "h-2 w-2 rounded-full bg-neutral-500";
+                text.textContent = "LOCAL FALLBACK";
+                renderProjects("ALL");
+            }
+        }
+
+        async function refreshProjects() {
+            const projRes = await fetch(`${API_BASE}/projects`);
+            if (projRes.ok) {
+                const dbProjects = await projRes.json();
+                if (dbProjects.length > 0) {
+                    activeProjects = dbProjects;
+                }
+                document.getElementById("stat-project-count").textContent = `${activeProjects.length}+`;
+                document.getElementById("filter-all-btn").textContent = `ALL (${activeProjects.length})`;
+                renderProjects("ALL");
+                renderAdminProjectList();
+            }
+        }
+
+        function buildCardMockup(project) {
+            if (customMockups[project.indexCode]) {
+                return customMockups[project.indexCode];
+            }
+            return `
+        <div class="w-full h-full bg-[var(--bg-charcoal)] p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-[9px] font-bold tracking-widest uppercase text-[var(--text-muted)]">
+            <span>${project.category}</span>
+            <span class="text-[var(--accent)]">SPRING / PGSQL</span>
+          </div>
+          <div class="font-display text-2xl uppercase tracking-wide leading-tight">${project.title}</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${(project.tech || []).slice(0, 3).map(t => `<span class="px-2 py-0.5 text-[8px] font-semibold uppercase border border-[var(--border-strong)]">${t}</span>`).join("")}
+          </div>
+        </div>`;
+        }
+
+        function renderProjects(filter = "ALL") {
+            const grid = document.getElementById("projects-grid");
+            const list = filter === "ALL" ? activeProjects : activeProjects.filter(p => p.category === filter);
+
+            grid.innerHTML = list.map(project => `
+        <article onclick="openProjectModal('${project.indexCode}')" role="button" tabindex="0"
+          class="project-card group cursor-pointer focus:outline-none">
+          <div class="aspect-[16/10] w-full bg-[var(--bg-charcoal)] border border-[var(--border-hairline)] group-hover:border-[var(--accent)]/60 overflow-hidden transition-colors mb-4">
+            <div class="project-mockup-inner w-full h-full transition-transform duration-500">
+              ${buildCardMockup(project)}
+            </div>
+          </div>
+
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3.5 min-w-0">
+              <span class="font-display text-2xl text-[var(--accent)] leading-none pt-0.5 shrink-0">${project.indexCode}</span>
+              <div class="min-w-0">
+                <h3 class="text-sm font-bold tracking-[0.08em] uppercase truncate">${project.title}</h3>
+                <p class="text-[11px] text-[var(--text-muted)] tracking-wide mt-0.5 truncate">${project.subtitle || ""}</p>
+              </div>
+            </div>
+            <span class="project-arrow text-[var(--text-muted)] text-base transition-all shrink-0 pt-0.5">&rarr;</span>
+          </div>
+        </article>
+      `).join("");
+        }
+
+        document.querySelectorAll(".project-filter-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".project-filter-btn").forEach(b => {
+                    b.classList.remove("text-[var(--accent)]", "border-[var(--accent)]");
+                    b.classList.add("text-[var(--text-muted)]", "border-transparent");
+                });
+                btn.classList.remove("text-[var(--text-muted)]", "border-transparent");
+                btn.classList.add("text-[var(--accent)]", "border-[var(--accent)]");
+                renderProjects(btn.dataset.filter);
+            });
+        });
+
+        function openProjectModal(indexCode) {
+            const project = activeProjects.find(p => p.indexCode === indexCode);
+            if (!project) return;
+            document.getElementById("modal-project-index").textContent = project.indexCode;
+            document.getElementById("modal-project-category").textContent = project.category;
+            document.getElementById("modal-project-title").textContent = project.title;
+            document.getElementById("modal-project-summary").textContent = project.summary;
+            document.getElementById("modal-project-github").href = project.githubUrl || "https://github.com/yuthikesh2012-bot";
+
+            document.getElementById("modal-project-highlights").innerHTML = (project.highlights || [])
+                .map(h => `<li class="flex items-start gap-2.5"><span class="text-[var(--accent)] font-bold">✦</span><span>${h}</span></li>`)
+                .join("");
+
+            document.getElementById("modal-project-tech").innerHTML = (project.tech || [])
+                .map(t => `<span class="px-2.5 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[var(--bg-void)] border border-[var(--border-strong)]">${t}</span>`)
+                .join("");
+
+            const modal = document.getElementById("project-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeProjectModal() {
+            const modal = document.getElementById("project-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        /* ============================================================
+           3. ADMIN STUDIO (CRUD PROJECTS + INBOX MESSAGES)
+           ============================================================ */
+        function openAdminDrawer() {
+            document.getElementById("admin-drawer").classList.remove("translate-x-full");
+            if (adminPin) {
+                document.getElementById("admin-lock-view").classList.add("hidden");
+                document.getElementById("admin-workspace").classList.remove("hidden");
+                renderAdminProjectList();
+                loadAdminMessages();
+            }
+        }
+
+        function closeAdminDrawer() {
+            document.getElementById("admin-drawer").classList.add("translate-x-full");
+        }
+
+        async function unlockAdmin() {
+            const candidate = document.getElementById("admin-pin-input").value.trim();
+            try {
+                const res = await fetch(`${API_BASE}/admin/verify`, {
+                    method: "POST",
+                    headers: { "X-Admin-Pin": candidate }
+                });
+                if (!res.ok) throw new Error("Invalid PIN");
+                adminPin = candidate;
+                sessionStorage.setItem("yuthikesh_admin_pin", adminPin);
+                document.getElementById("admin-lock-view").classList.add("hidden");
+                document.getElementById("admin-workspace").classList.remove("hidden");
+                renderAdminProjectList();
+                loadAdminMessages();
+                showToast("Admin Studio unlocked!");
+            } catch (err) {
+                showToast("Incorrect Admin PIN.");
+            }
+        }
+
+        function switchAdminTab(tab) {
+            const isProj = tab === "projects";
+            document.getElementById("admin-projects-pane").classList.toggle("hidden", !isProj);
+            document.getElementById("admin-messages-pane").classList.toggle("hidden", isProj);
+            document.getElementById("tab-admin-projects").className = isProj
+                ? "px-3 py-1.5 text-[10px] font-bold tracking-[0.18em] uppercase bg-[var(--accent)] text-white"
+                : "px-3 py-1.5 text-[10px] font-bold tracking-[0.18em] uppercase border border-[var(--border-strong)] text-[var(--text-muted)]";
+            document.getElementById("tab-admin-messages").className = !isProj
+                ? "px-3 py-1.5 text-[10px] font-bold tracking-[0.18em] uppercase bg-[var(--accent)] text-white"
+                : "px-3 py-1.5 text-[10px] font-bold tracking-[0.18em] uppercase border border-[var(--border-strong)] text-[var(--text-muted)]";
+            if (!isProj) loadAdminMessages();
+        }
+
+        function renderAdminProjectList() {
+            const container = document.getElementById("admin-project-list");
+            container.innerHTML = activeProjects.map(p => `
+        <div class="p-3 bg-[var(--bg-void)] border border-[var(--border-hairline)] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="font-display text-sm text-[var(--accent)] mr-1.5">${p.indexCode}</span>
+            <span class="text-xs font-bold uppercase truncate">${p.title}</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="editAdminProject(${p.id})"
+              class="px-2 py-1 text-[9px] font-bold uppercase border border-[var(--border-strong)] hover:border-[var(--accent)]">EDIT</button>
+            <button type="button" onclick="deleteAdminProject(${p.id})"
+              class="px-2 py-1 text-[9px] font-bold uppercase bg-red-900/40 text-red-300 hover:bg-red-700 hover:text-white">DEL</button>
+          </div>
+        </div>
+      `).join("");
+        }
+
+        function editAdminProject(id) {
+            const p = activeProjects.find(item => item.id === id);
+            if (!p) return;
+            document.getElementById("admin-form-heading").textContent = `EDITING #${p.indexCode}`;
+            document.getElementById("admin-cancel-edit-btn").classList.remove("hidden");
+            document.getElementById("adm-proj-id").value = p.id;
+            document.getElementById("adm-proj-index").value = p.indexCode;
+            document.getElementById("adm-proj-category").value = p.category;
+            document.getElementById("adm-proj-title").value = p.title;
+            document.getElementById("adm-proj-subtitle").value = p.subtitle || "";
+            document.getElementById("adm-proj-summary").value = p.summary || "";
+            document.getElementById("adm-proj-highlights").value = (p.highlights || []).join(", ");
+            document.getElementById("adm-proj-tech").value = (p.tech || []).join(", ");
+            document.getElementById("adm-proj-github").value = p.githubUrl || "";
+        }
+
+        function resetAdminProjectForm() {
+            document.getElementById("admin-form-heading").textContent = "ADD NEW PROJECT";
+            document.getElementById("admin-cancel-edit-btn").classList.add("hidden");
+            document.getElementById("admin-project-form").reset();
+            document.getElementById("adm-proj-id").value = "";
+        }
+
+        document.getElementById("admin-project-form").addEventListener("submit", async e => {
+            e.preventDefault();
+            const id = document.getElementById("adm-proj-id").value;
+            const payload = {
+                indexCode: document.getElementById("adm-proj-index").value.trim(),
+                category: document.getElementById("adm-proj-category").value,
+                title: document.getElementById("adm-proj-title").value.trim().toUpperCase(),
+                subtitle: document.getElementById("adm-proj-subtitle").value.trim(),
+                summary: document.getElementById("adm-proj-summary").value.trim(),
+                highlights: document.getElementById("adm-proj-highlights").value.split(",").map(s => s.trim()).filter(Boolean),
+                tech: document.getElementById("adm-proj-tech").value.split(",").map(s => s.trim()).filter(Boolean),
+                githubUrl: document.getElementById("adm-proj-github").value.trim()
+            };
+
+            const url = id ? `${API_BASE}/projects/${id}` : `${API_BASE}/projects`;
+            const method = id ? "PUT" : "POST";
+
+            const res = await fetch(url, {
+                method,
+                headers: { "Content-Type": "application/json", "X-Admin-Pin": adminPin },
+                body: JSON.stringify(payload)
+            });
+
+            if (res.ok) {
+                showToast(id ? "Project updated in PostgreSQL!" : "New project saved to PostgreSQL!");
+                resetAdminProjectForm();
+                await refreshProjects();
+            } else {
+                showToast("Error saving project.");
+            }
+        });
+
+        async function deleteAdminProject(id) {
+            const res = await fetch(`${API_BASE}/projects/${id}`, {
+                method: "DELETE",
+                headers: { "X-Admin-Pin": adminPin }
+            });
+            if (res.ok) {
+                showToast("Project removed from PostgreSQL.");
+                await refreshProjects();
+            }
+        }
+
+        async function loadAdminMessages() {
+            const pane = document.getElementById("admin-messages-pane");
+            const res = await fetch(`${API_BASE}/messages`, {
+                headers: { "X-Admin-Pin": adminPin }
+            });
+            if (!res.ok) return;
+            const msgs = await res.json();
+            pane.innerHTML = msgs.length === 0
+                ? `<p class="text-xs text-[var(--text-muted)]">No messages in PostgreSQL yet.</p>`
+                : msgs.map(m => `
+          <div class="p-3.5 bg-[var(--bg-void)] border border-[var(--border-hairline)] space-y-1.5">
+            <div class="flex justify-between text-[10px] font-bold uppercase text-[var(--accent)]">
+              <span>${m.senderName}</span>
+              <span>${m.senderEmail}</span>
+            </div>
+            <p class="text-xs leading-relaxed">${m.message}</p>
+          </div>
+        `).join("");
+        }
+
+        /* ============================================================
+           4. CONTACT FORM -> SPRING BOOT POST /API/CONTACT
+           ============================================================ */
+        function openContactModal() {
+            document.getElementById("contact-modal").classList.remove("hidden");
+            document.getElementById("contact-modal").classList.add("flex");
+        }
+
+        function closeContactModal() {
+            document.getElementById("contact-modal").classList.add("hidden");
+            document.getElementById("contact-modal").classList.remove("flex");
+        }
+
+        document.getElementById("contact-form").addEventListener("submit", async e => {
+            e.preventDefault();
+            const btn = document.getElementById("contact-submit-btn");
+            const payload = {
+                senderName: document.getElementById("sender-name").value.trim(),
+                senderEmail: document.getElementById("sender-email").value.trim(),
+                message: document.getElementById("sender-message").value.trim()
+            };
+
+            btn.disabled = true;
+            btn.textContent = "SAVING...";
+
+            try {
+                const res = await fetch(`${API_BASE}/contact`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error("API error");
+                showToast(`Saved to PostgreSQL! Thanks, ${payload.senderName}.`);
+            } catch (err) {
+                showToast("Could not reach backend.");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "SAVE TO BACKEND";
+                e.target.reset();
+                closeContactModal();
+            }
+        });
+
+        function openInMailApp() {
+            const name = document.getElementById("sender-name").value.trim() || "Visitor";
+            const msg = document.getElementById("sender-message").value.trim() || "Hello Yuthikesh!";
+            window.location.href = `mailto:yuthikesh2012@gmail.com?subject=${encodeURIComponent("Portfolio Inquiry from " + name)}&body=${encodeURIComponent(msg)}`;
+        }
+
+        /* ============================================================
+           5. CERTIFICATIONS, PORTRAIT, MOBILE MENU & UTILITIES
+           ============================================================ */
+        const certificationsData = [
+            { id: "01", title: "Cisco Cybersecurity Essentials", issuer: "Cisco", category: "CYBERSECURITY" },
+            { id: "02", title: "Ethical Hacker Certification", issuer: "Cisco", category: "CYBERSECURITY" },
+            { id: "03", title: "Kali Linux Basics", issuer: "Cybersecurity", category: "CYBERSECURITY" },
+            { id: "04", title: "CCNA Essentials Virtual Event", issuer: "Cisco", category: "CYBERSECURITY" },
+            { id: "05", title: "Android Development Internship", issuer: "Prodigy InfoTech", category: "MOBILE & DEV" },
+            { id: "06", title: "Mobile App Development Program", issuer: "Zidio Development", category: "MOBILE & DEV" },
+            { id: "07", title: "App Development + LOR", issuer: "CodeAlpha", category: "MOBILE & DEV" },
+            { id: "08", title: "Cybersecurity Internship + LOR", issuer: "Future Interns", category: "CYBERSECURITY" },
+            { id: "09", title: "Data Analyst Virtual Internship", issuer: "Bluestock Fintech", category: "MOBILE & DEV" },
+            { id: "10", title: "Generative AI Engineering Mastermind", issuer: "Growthschool / Outskill", category: "AI & CLOUD" },
+            { id: "11", title: "Generative AI, AI Literacy & Ethics", issuer: "LinkedIn Learning", category: "AI & CLOUD" },
+            { id: "12", title: "HackOn with Amazon 6.0", issuer: "Amazon / Unstop", category: "AI & CLOUD" }
+        ];
+
+        function renderCertifications(filter = "ALL") {
+            const grid = document.getElementById("certifications-grid");
+            const list = filter === "ALL" ? certificationsData : certificationsData.filter(c => c.category === filter);
+            grid.innerHTML = list.map(cert => `
+        <div class="p-6 bg-[var(--bg-void)] hover:bg-[var(--bg-charcoal)] border-r border-b border-[var(--border-hairline)] transition-colors flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-display text-xl text-[var(--accent)]">${cert.id}</span>
+            <span class="text-[9px] font-bold tracking-[0.18em] uppercase text-[var(--text-muted)] border border-[var(--border-strong)] px-2 py-0.5">${cert.category}</span>
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold leading-snug">${cert.title}</h3>
+            <p class="text-[11px] font-medium tracking-wider uppercase text-[var(--accent)] mt-1.5">${cert.issuer}</p>
+          </div>
+        </div>
+      `).join("");
+        }
+
+        document.querySelectorAll(".cert-filter-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".cert-filter-btn").forEach(b => {
+                    b.classList.remove("text-[var(--accent)]", "border-[var(--accent)]");
+                    b.classList.add("text-[var(--text-muted)]", "border-transparent");
+                });
+                btn.classList.remove("text-[var(--text-muted)]", "border-transparent");
+                btn.classList.add("text-[var(--accent)]", "border-[var(--accent)]");
+                renderCertifications(btn.dataset.certFilter);
+            });
+        });
+
+        const PHOTO_KEY = "yuthikesh_editorial_portrait";
+        const portraitImg = document.getElementById("hero-portrait-img");
+        const portraitFallback = document.getElementById("hero-portrait-fallback");
+        let portraitScale = 1, isBW = false;
+
+        function handlePortraitError() { portraitImg.classList.add("hidden"); portraitFallback.classList.remove("hidden"); }
+        function triggerPortraitUpload() { document.getElementById("portrait-upload-input").click(); }
+        function togglePortraitBW() {
+            isBW = !isBW;
+            portraitImg.classList.toggle("bw-mode", isBW);
+            document.getElementById("bw-toggle-btn").textContent = isBW ? "COLOR" : "B&W";
+        }
+        function adjustPortraitScale(delta) {
+            portraitScale = Math.min(1.45, Math.max(0.82, +(portraitScale + delta).toFixed(2)));
+            portraitImg.style.transform = `scale(${portraitScale})`;
+        }
+        function resetPortrait() {
+            localStorage.removeItem(PHOTO_KEY);
+            portraitScale = 1; isBW = false;
+            portraitImg.style.transform = "scale(1)";
+            portraitImg.classList.remove("bw-mode");
+            portraitFallback.classList.add("hidden");
+            portraitImg.classList.remove("hidden");
+            portraitImg.src = DEFAULT_PORTRAIT;
+            showToast("Portrait reset to ytuhik_2.png.");
+        }
+        document.getElementById("portrait-upload-input").addEventListener("change", e => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                portraitFallback.classList.add("hidden");
+                portraitImg.classList.remove("hidden");
+                portraitImg.src = ev.target.result;
+                try { localStorage.setItem(PHOTO_KEY, ev.target.result); } catch (_) { }
+                showToast("Portrait updated!");
+            };
+            reader.readAsDataURL(file);
+        });
+
+        const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+        const mobileMenu = document.getElementById("mobile-menu");
+        const mobileMenuIcon = document.getElementById("mobile-menu-icon");
+
+        mobileMenuBtn.addEventListener("click", () => {
+            const isHidden = mobileMenu.classList.toggle("hidden");
+            mobileMenuBtn.setAttribute("aria-expanded", String(!isHidden));
+            mobileMenuIcon.className = isHidden ? "fa-solid fa-bars text-sm" : "fa-solid fa-xmark text-sm";
+        });
+
+        document.querySelectorAll(".mobile-nav-link").forEach(link => {
+            link.addEventListener("click", () => {
+                mobileMenu.classList.add("hidden");
+                mobileMenuBtn.setAttribute("aria-expanded", "false");
+                mobileMenuIcon.className = "fa-solid fa-bars text-sm";
+            });
+        });
+
+        function showToast(message) {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            toast.className = "toast-item bg-[var(--bg-charcoal)] border border-[var(--accent)] px-4 py-3 text-xs font-semibold tracking-wider uppercase shadow-2xl flex items-center gap-2.5";
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-[var(--accent)] shrink-0"></span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function copyToClipboard(text, label) {
+            navigator.clipboard?.writeText(text);
+            showToast(`${label} copied`);
+        }
+
+        window.addEventListener("scroll", () => {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            document.getElementById("scroll-progress").style.width = docHeight > 0 ? `${(window.scrollY / docHeight) * 100}%` : "0%";
+        }, { passive: true });
+
+        const revealObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add("visible"); });
+        }, { threshold: 0.08 });
+        document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
+
+        window.onload = function () {
+            document.getElementById("current-year").textContent = new Date().getFullYear();
+            const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+            if (savedTheme) applyTheme(JSON.parse(savedTheme));
+            const savedPhoto = localStorage.getItem(PHOTO_KEY);
+            if (savedPhoto) portraitImg.src = savedPhoto;
+
+            renderCertifications("ALL");
+            initBackendConnection();
+        };
+    </script>
+</body>
+
+</html>
